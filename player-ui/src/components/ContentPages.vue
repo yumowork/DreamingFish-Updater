@@ -6,14 +6,14 @@ import NewsPage from "./NewsPage.vue";
 import BlocksPage from "./BlocksPage.vue";
 import GalleryPage from "./GalleryPage.vue";
 import MarkdownBody from "./MarkdownBody.vue";
-import MoonFish from "./MoonFish.vue";
 import { pageLayout } from "../lib/showcase";
 import { chrome } from "../lib/updateStatus";
 
 const store = usePlayerStore();
 const bridge = getBridge();
 const VERSION = "0.3.5";
-const REPOSITORY_URL = "https://github.com/hanhanyu666/DreamingFish-Updater";
+const REPOSITORY_URL = "https://github.com/yumowork/DreamingFish-Updater";
+const ISSUES_URL = "https://github.com/yumowork/DreamingFish-Updater/issues";
 const currentPage = computed(() => {
   const id = store.state.page === "NEWS" ? "news"
     : store.state.page === "CUSTOM" ? "custom"
@@ -35,6 +35,10 @@ watch(() => store.state.page, () => {
 
 function openRepository(): void {
   bridge.openExternal(REPOSITORY_URL);
+}
+
+function openIssues(): void {
+  bridge.openExternal(ISSUES_URL);
 }
 </script>
 
@@ -87,17 +91,18 @@ function openRepository(): void {
     >
       <div class="content-page-alignment">
         <div class="content-page">
-          <div class="about-mark" aria-hidden="true"><MoonFish mood="happy" :size="46" /></div>
-          <div class="page-eyebrow">DREAMINGFISH UPDATER</div>
-          <div class="page-title">关于更新器</div>
-          <div class="page-lead">为 Minecraft 整合包准备的一套开源自动更新工具</div>
+          <div class="page-title">关于</div>
+          <div class="page-lead">Minecraft资源文件开源自动更新工具</div>
           <div class="page-version">玩家端程序版本 {{ VERSION }}</div>
           <div class="page-divider"></div>
-          <div class="page-copy">梦鱼更新器由管理端、玩家端和启动引导程序组成。服主在管理端发布整合包文件，玩家端会在游戏启动前检查变化并完成更新。</div>
+          <div class="page-copy">基于梦鱼项目改进</div>
           <div class="page-copy">这是一个公开在 GitHub 上的开源项目。你可以查看源代码、了解最新进展，也可以提交使用中遇到的问题。</div>
           <div class="about-actions">
             <button type="button" class="about-github-link" @click="openRepository">
               在 GitHub 查看项目 <span aria-hidden="true">↗</span>
+            </button>
+            <button type="button" class="about-github-link" @click="openIssues">
+              提交问题 <span aria-hidden="true">↗</span>
             </button>
           </div>
         </div>

@@ -108,7 +108,7 @@ final class InteractiveConsole {
         root.out().println("这个页面只给管理员使用，不要提供给玩家。");
         root.out().println("  默认端口是 18080，通常直接按回车。");
         root.out().println("  默认只监听 127.0.0.1；需要公网访问时，先通过本机或 SSH 隧道注册账户，");
-        root.out().println("  再在服务设置或 Web 页面显式改为 0.0.0.0，并务必配置 HTTPS 反向代理。");
+        root.out().println("  再在服务设置或 Web 页面显式改为 0.0.0.0，并建议配置 HTTPS 反向代理或使用 SSH 隧道。");
         int webPort = promptWebPort(
                 "Web 管理端口（一般直接按回车）", current.webPort(), port);
         root.saveSettings(new ManagementSettings(
@@ -349,7 +349,7 @@ final class InteractiveConsole {
                 ? migrateLegacyPages(old) : old.contentPages();
         root.out().println();
         root.out().println("【玩家端页面】");
-        root.out().println("主页和“关于更新器”固定保留；普通页面适合玩法/规则，公告页可以发布多条新闻。保存后玩家下次启动即可看到。");
+        root.out().println("主页和“关于”固定保留；普通页面适合玩法/规则，公告页可以发布多条新闻。保存后玩家下次启动即可看到。");
         root.out().println("当前已配置 " + contentPages.size() + " 个页面。Web 管理页还提供快捷排版、JSON 导入导出和 AI 提示词。");
         if (confirm("是否管理玩家端页面？", false)) {
             contentPages = editPlayerPages(contentPages);
@@ -406,7 +406,7 @@ final class InteractiveConsole {
         while (true) {
             root.out().println();
             root.out().println("玩家端页面（顺序就是顶部导航顺序）：");
-            if (pages.isEmpty()) root.out().println("  （未添加页面，只显示主页和关于更新器）");
+            if (pages.isEmpty()) root.out().println("  （未添加页面，只显示主页和关于）");
             for (int i = 0; i < pages.size(); i++) {
                 PlayerContentPage page = pages.get(i);
                 root.out().println("  [" + (i + 1) + "] " + page.navigationLabel()
@@ -850,7 +850,7 @@ final class InteractiveConsole {
         int webPort = promptWebPort(
                 "Web 管理端口（必填）",
                 current.webPort(), port);
-        root.out().println("Web 监听地址：127.0.0.1 仅本机；0.0.0.0 可公网连接且必须已有账户和 HTTPS 反代。");
+        root.out().println("Web 监听地址：127.0.0.1 仅本机；0.0.0.0 可公网连接，需已有账户，推荐配置 HTTPS 反代或使用 SSH 隧道。");
         String webHost = prompt("Web 管理监听地址", current.webHost());
         if (!webHost.equals("127.0.0.1") && !webHost.equals("0.0.0.0")) {
             root.out().println("不支持该地址，将保持 127.0.0.1。"); webHost = "127.0.0.1";
@@ -934,7 +934,7 @@ final class InteractiveConsole {
                 root.out().println("  2. 保持 SSH 窗口运行，再在自己电脑的浏览器打开：");
                 root.out().println("     " + localAddress);
                 if (settings.webHost().equals("0.0.0.0")) {
-                    root.out().println("公网监听已启用：远程登录必须经 HTTPS 反向代理访问，禁止直接使用明文 HTTP。");
+                    root.out().println("公网监听已启用：推荐配置 HTTPS 反向代理或使用 SSH 隧道，避免直接使用明文 HTTP。");
                 } else {
                     root.out().println("同机 Caddy/Nginx 可代理 127.0.0.1 到公网 443，这是推荐部署方式。");
                 }

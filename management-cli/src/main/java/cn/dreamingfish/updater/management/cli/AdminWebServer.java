@@ -324,10 +324,9 @@ final class AdminWebServer implements AutoCloseable {
         boolean local = isLocalClient(exchange);
         boolean sessionValid = auth.sessionValid(cookie(exchange, SESSION_COOKIE));
         boolean explicitlyLoggedOut = "1".equals(cookie(exchange, LOGGED_OUT_COOKIE));
-        return (local && (!auth.registered()
-                || (auth.localBypass() && !explicitlyLoggedOut)
-                || sessionValid))
-                || (secureRequest(exchange) && sessionValid);
+        boolean localBypass = local && (!auth.registered()
+                || (auth.localBypass() && !explicitlyLoggedOut));
+        return localBypass || sessionValid;
     }
     boolean isLocalClient(HttpExchange exchange) { return isLoopback(clientAddress(exchange)); }
     String clientAddress(HttpExchange exchange) {
@@ -1278,7 +1277,7 @@ final class AdminWebServer implements AutoCloseable {
                 ? current.webPort() : request.webPort;
         String webHost = defaultValue(request.webHost, current.webHost());
         if (!"127.0.0.1".equals(webHost) && !auth.registered())
-            throw new WebApiException(409, "account_required", "启用公网监听前请先注册管理账户，并配置 HTTPS 反向代理");
+            throw new WebApiException(409, "account_required", "启用公网监听前请先注册管理账户");
         root.saveSettings(new ManagementSettings(
                 ManagementSettings.CURRENT_SCHEMA,
                 current.dataDirectory(),

@@ -221,7 +221,7 @@ describe("player store", () => {
       { page: "HOME", label: "首页" },
       { page: "CONTENT:notice", label: "公告" },
       { page: "CONTENT:rules", label: "规则" },
-      { page: "ABOUT", label: "关于更新器" },
+      { page: "ABOUT", label: "关于" },
     ]);
     expect(store.state.latestArticle?.id).toBe("maintenance");
   });

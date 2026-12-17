@@ -34,8 +34,6 @@ final class AuthHttpHandler {
             io.sendJson(exchange, 201, Map.of("authenticated", true)); return;
         }
         if (path.equals("/api/auth/login") && exchange.getRequestMethod().equals("POST")) {
-            if (!local && !io.secureRequest(exchange))
-                throw new WebApiException(400, "https_required", "远程登录必须使用 HTTPS，请配置 Caddy/Nginx TLS 反向代理");
             AuthRequest request = io.readJson(exchange, AuthRequest.class);
             String ip = io.clientAddress(exchange);
             LoginAttempts attempts = loginAttempts.computeIfAbsent(

@@ -931,7 +931,7 @@ export function navigationPages(): Array<{ page: Page; label: string }> {
   state.contentPages.forEach((content) => {
     pages.push({ page: contentRoute(content.id), label: content.navigationLabel });
   });
-  pages.push({ page: "ABOUT", label: "关于更新器" });
+  pages.push({ page: "ABOUT", label: "关于" });
   return pages;
 }
 

@@ -573,7 +573,7 @@ class AdminWebServerTest {
     }
 
     @Test
-    void registersLocallyAndProtectsRemoteAccessWithHttpsSessions()
+    void registersLocallyAndAllowsRemoteHttpAndHttpsSessions()
             throws Exception {
         Path admin = temporary.resolve("secure-admin");
         ManagementCli root = new ManagementCli(
@@ -641,15 +641,23 @@ class AdminWebServerTest {
             HttpResponse<String> remoteHttp = send(
                     base, "/api/auth/login", "POST", loginBody, null,
                     Map.of("X-Forwarded-For", "203.0.113.9"));
-            assertEquals(400, remoteHttp.statusCode());
-            assertTrue(remoteHttp.body().contains("https_required"));
+            assertEquals(200, remoteHttp.statusCode(), remoteHttp.body());
+            assertTrue(!remoteHttp.headers().firstValue("Set-Cookie")
+                    .orElseThrow().contains("Secure"));
+            String remoteHttpCookie = sessionCookie(remoteHttp);
+            HttpResponse<String> remoteHttpSession = send(
+                    base, "/api/session", "GET", null, null,
+                    Map.of(
+                            "X-Forwarded-For", "203.0.113.9",
+                            "Cookie", remoteHttpCookie));
+            assertEquals(200, remoteHttpSession.statusCode(),
+                    remoteHttpSession.body());
 
-            HttpResponse<String> spoofedLocal = send(
-                    base, "/api/auth/login", "POST", loginBody, null,
-                    Map.of("X-Forwarded-For",
-                            "127.0.0.1, 203.0.113.10"));
-            assertEquals(400, spoofedLocal.statusCode());
-            assertTrue(spoofedLocal.body().contains("https_required"));
+            HttpResponse<String> spoofedLocalStatus = send(
+                    base, "/api/auth/status", "GET", null, null,
+                    Map.of("X-Forwarded-For", "127.0.0.1, 203.0.113.10"));
+            assertTrue(spoofedLocalStatus.body().contains("\"local\":false"),
+                    spoofedLocalStatus.body());
 
             Map<String, String> secureRemote = Map.of(
                     "X-Forwarded-For", "203.0.113.11",
@@ -662,12 +670,13 @@ class AdminWebServerTest {
                     .orElseThrow().contains("Secure"));
             String remoteCookie = sessionCookie(login);
 
-            HttpResponse<String> replayedOverHttp = send(
+            HttpResponse<String> remoteSessionOverHttp = send(
                     base, "/api/state", "GET", null, null,
                     Map.of(
                             "X-Forwarded-For", "203.0.113.11",
                             "Cookie", remoteCookie));
-            assertEquals(401, replayedOverHttp.statusCode());
+            assertEquals(200, remoteSessionOverHttp.statusCode(),
+                    remoteSessionOverHttp.body());
 
             Map<String, String> secureSession = new HashMap<>(secureRemote);
             secureSession.put("Cookie", remoteCookie);

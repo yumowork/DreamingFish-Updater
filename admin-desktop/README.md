@@ -2,7 +2,7 @@
 
 Tauri 2 管理端桌面版，版本 0.2.8，Windows x64。
 
-连接页和工作区使用 Vue 3 / TypeScript / Vite，作为独立桌面前端随程序打包。本机、HTTPS 和 SSH 连接都加载同一套桌面资源，再调用当前管理端的业务接口。Rust 负责本机核心、连接代理、SSH 隧道、窗口与托盘；文件维护、认证、签名、发布与历史恢复继续由 Java 管理核心处理。
+连接页和工作区使用 Vue 3 / TypeScript / Vite，作为独立桌面前端随程序打包。本机、远程（HTTPS/HTTP）和 SSH 连接都加载同一套桌面资源，再调用当前管理端的业务接口。Rust 负责本机核心、连接代理、SSH 隧道、窗口与托盘；文件维护、认证、签名、发布与历史恢复继续由 Java 管理核心处理。
 
 同一工作区源码也构建为管理端新版网页。`npm --prefix admin-desktop run build:web` 输出 `web-dist/`，Maven 将它打入管理端 JAR 的 `/workbench/` 资源目录；旧版保留在 `/legacy/`，页面内可切换。两者均直接调用同源 API，网页不使用桌面令牌和原生命令。
 

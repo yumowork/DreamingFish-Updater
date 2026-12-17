@@ -50,7 +50,7 @@ pub fn valid_id(id: &str) -> Result<(), String> {
 
 pub fn remote_url(value: &str) -> Result<Url, String> {
     let u = Url::parse(value.trim())
-        .map_err(|_| "请填写完整的管理地址，例如 https://admin.example.com/")?;
+        .map_err(|_| "请填写完整的管理地址，例如 https://admin.example.com/ 或 http://192.168.1.2:18080/")?;
     if !u.username().is_empty()
         || u.password().is_some()
         || u.query().is_some()
@@ -58,11 +58,8 @@ pub fn remote_url(value: &str) -> Result<Url, String> {
     {
         return Err("管理地址只填写地址，不包含密码、查询参数或锚点".into());
     }
-    let local = matches!(u.host(), Some(url::Host::Domain("localhost")))
-        || matches!(u.host(),Some(url::Host::Ipv4(ip)) if ip.is_loopback())
-        || matches!(u.host(),Some(url::Host::Ipv6(ip)) if ip.is_loopback());
-    if u.scheme() != "https" && !(u.scheme() == "http" && local) {
-        return Err("远程地址请使用 HTTPS；也可以使用 SSH 连接或本机转发地址".into());
+    if !matches!(u.scheme(), "http" | "https") {
+        return Err("管理地址只支持 http:// 或 https://".into());
     }
     if u.host_str().is_none() {
         return Err("管理地址缺少服务器名称".into());
@@ -247,11 +244,12 @@ impl Config {
 mod tests {
     use super::*;
     #[test]
-    fn urls_do_not_store_credentials_or_expose_plain_remote_http() {
+    fn urls_do_not_store_credentials_or_allow_other_schemes() {
         for value in [
             "https://u:p@example.com/",
-            "http://example.com/",
+            "http://u:p@example.com/",
             "file:///C:/",
+            "ftp://example.com/",
             "https://example.com/?token=a",
             "https://example.com/#a",
         ] {
@@ -259,6 +257,8 @@ mod tests {
         }
         for value in [
             "https://example.com/",
+            "http://example.com/",
+            "http://192.168.1.20:18080/",
             "http://127.0.0.1:18080/",
             "http://[::1]:8080/",
             "http://localhost:18080/",
