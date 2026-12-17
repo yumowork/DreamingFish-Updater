@@ -9,11 +9,11 @@ class Element {
  prepend(item){this.children.unshift(item);item.parentNode=this;}
  setAttribute(){} removeAttribute(){} addEventListener(){} matches(){return false;}
 }
-function fixture(rejections,ready='complete'){
+function fixture(rejections,ready='complete',meta={check:true,workspace:true}){
  const timers=[],events=new Map(),body=new Element(),root=new Element();
  const document={documentElement:root,body,head:{},readyState:ready,title:'Workspace',getElementById:()=>null,createElement:()=>new Element(),createElementNS:()=>new Element(),querySelectorAll:()=>[],addEventListener:(name,fn)=>events.set('document:'+name,fn)};
  let calls=0;
- const window={__DFS_DESKTOP_META__:{check:true,workspace:true},__TAURI_INTERNALS__:{invoke:async()=>{calls++;if(calls<=rejections)throw new Error('Origin header is not a valid URL');return {maximized:false};}},addEventListener:(name,fn)=>events.set(name,fn)};
+ const window={__DFS_DESKTOP_META__:meta,__TAURI_INTERNALS__:{invoke:async()=>{calls++;if(calls<=rejections)throw new Error('Origin header is not a valid URL');return {maximized:false};}},addEventListener:(name,fn)=>events.set(name,fn)};
  window.parent=window;
  const context={window,document,MutationObserver:class{observe(){}},setTimeout:fn=>{timers.push(fn);return timers.length;},clearTimeout(){},console};
  vm.runInNewContext(source,context);
@@ -35,4 +35,10 @@ test('permanent origin errors have a finite retry budget and remain errors',asyn
  for(let i=0;i<60;i++){await tick();const next=f.timers.shift();if(next)next();}
  await tick();assert.equal(f.calls,51);assert.equal(f.timers.length,0);
  assert.match(f.document.title,/DFS_FRAME_ERROR:.*Origin/);assert.equal(f.body.children[0].dataset.error,'true');
+});
+test('launcher frame badge follows the injected application version',async()=>{
+ const f=fixture(0,'complete',{check:false,workspace:false,version:'0.0.1'});
+ await tick();
+ const badge=f.body.children[0].children[2];
+ assert.equal(badge.textContent,'0.0.1');
 });

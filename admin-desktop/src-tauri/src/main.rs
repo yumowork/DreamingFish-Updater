@@ -490,6 +490,10 @@ fn build_main(app: &tauri::AppHandle, root: &Path) -> tauri::Result<WebviewWindo
         .decorations(false)
         .visible(false)
         .data_directory(root.join("webview"))
+        .initialization_script(format!(
+            "window.__DFS_DESKTOP_META__ = {};",
+            serde_json::json!({"version": env!("CARGO_PKG_VERSION")})
+        ))
         .build()?;
     frame::round_corners(&main);
     let clone = main.clone();
@@ -651,6 +655,7 @@ fn desktop_chrome_script(profile: &Profile, background_check: bool) -> String {
     let meta = serde_json::json!({
         "workspace": true,
         "name": profile.name,
+        "version": env!("CARGO_PKG_VERSION"),
         "check": background_check,
         "css": include_str!("../../src/desktop-chrome.css"),
     });

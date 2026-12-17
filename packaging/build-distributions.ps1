@@ -1,7 +1,7 @@
 ﻿[CmdletBinding()]
 param(
-    [string]$Version = "0.3.5",
-    [string]$AdminVersion = "0.3.4",
+    [string]$Version = "0.0.1",
+    [string]$AdminVersion = "0.0.1",
     [string]$JdkHome = "",
     [switch]$SkipTests,
     [switch]$SkipLinux,

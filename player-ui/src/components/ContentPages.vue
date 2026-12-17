@@ -11,7 +11,7 @@ import { chrome } from "../lib/updateStatus";
 
 const store = usePlayerStore();
 const bridge = getBridge();
-const VERSION = "0.3.5";
+const VERSION = "0.0.1";
 const REPOSITORY_URL = "https://github.com/yumowork/DreamingFish-Updater";
 const ISSUES_URL = "https://github.com/yumowork/DreamingFish-Updater/issues";
 const currentPage = computed(() => {

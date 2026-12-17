@@ -2,6 +2,7 @@
 (() => {
   if (window.parent !== window) return;
   const meta = window.__DFS_DESKTOP_META__ || {};
+  const badgeText = () => meta.workspace ? '工作区' : (typeof meta.version === 'string' ? meta.version : '');
   const diagnostic = (message) => {
     if (!meta.check) return;
     const report = () => { document.title = `DFS_FRAME_ERROR:${message}`; };
@@ -28,7 +29,7 @@
     title.className = 'dfs-frame-title'; title.textContent = meta.name || '梦鱼更新管理';
     title.title = title.textContent;
     const badge = document.createElement('span');
-    badge.className = 'dfs-frame-badge'; badge.textContent = meta.workspace ? '工作区' : '0.3.1';
+    badge.className = 'dfs-frame-badge'; badge.textContent = badgeText();
     frame.append(mark, title, badge);
     const controls = document.createElement('div');
     controls.className = 'dfs-frame-controls';
@@ -45,7 +46,7 @@
           maximize.setAttribute('aria-pressed', String(state.maximized));
         }
         frame.removeAttribute('data-error');
-        badge.textContent = meta.workspace ? '工作区' : '0.3.1'; badge.removeAttribute('title');
+        badge.textContent = badgeText(); badge.removeAttribute('title');
       } catch (error) {
         if (action === 'status' && statusAttempts++ < statusRetryLimit) { setTimeout(() => void native('status'), 200); return; }
         diagnostic(String(error));
