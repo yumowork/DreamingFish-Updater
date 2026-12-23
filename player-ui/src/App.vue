@@ -29,9 +29,7 @@ let countdownTimer: number | null = null;
 let windowShowPromise: Promise<boolean> | null = null;
 
 const homeVisible = computed(() => store.state.page === "HOME");
-const backgroundUrl = computed(
-  () => store.state.backgroundUrl ?? `${import.meta.env.BASE_URL}images/hero-default.webp`,
-);
+const backgroundUrl = computed(() => store.state.backgroundUrl);
 const countdownProgress = computed(() => {
   const remaining = store.state.countdownRemaining;
   const total = store.state.countdownTotal;
@@ -147,14 +145,18 @@ watch(
   <div
     ref="root"
     class="app-root"
-    :class="{ maximized: store.state.maximized, entrance: entranceStarted }"
+    :class="{ maximized: store.state.maximized, entrance: entranceStarted, 'has-background': Boolean(backgroundUrl) }"
   >
-    <img class="background-image" :src="backgroundUrl" alt="" draggable="false" />
+    <img v-if="backgroundUrl" class="background-image" :src="backgroundUrl" alt="" draggable="false" />
     <HomeBackdrop />
     <div class="image-shade"></div>
     <!-- Content pages sit on a blurred, darkened copy of the background, as in the design. -->
-    <div class="content-backdrop" :class="{ visible: !homeVisible }" aria-hidden="true">
-      <img :src="backgroundUrl" alt="" draggable="false" />
+    <div
+      class="content-backdrop"
+      :class="{ visible: !homeVisible, 'has-background': Boolean(backgroundUrl) }"
+      aria-hidden="true"
+    >
+      <img v-if="backgroundUrl" :src="backgroundUrl" alt="" draggable="false" />
     </div>
     <div class="canvas">
       <HomeHero

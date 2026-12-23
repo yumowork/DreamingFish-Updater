@@ -1,7 +1,7 @@
 ﻿[CmdletBinding()]
 param(
-    [string]$Version = "0.3.5",
-    [string]$AdminVersion = "0.3.4",
+    [string]$Version = "0.0.1",
+    [string]$AdminVersion = "0.0.1",
     [string]$JdkHome = "",
     [switch]$SkipTests,
     [switch]$SkipLinux,
@@ -13,6 +13,8 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 if ($PlayerOnly -and $AdminOnly) {
     throw "-PlayerOnly and -AdminOnly cannot be used together."
@@ -88,7 +90,26 @@ function Remove-PlayerRuntimeDevelopmentFiles([string]$Runtime) {
 
 function New-Zip([string]$Source, [string]$Destination) {
     if (Test-Path -LiteralPath $Destination) { Remove-Item -Force -LiteralPath $Destination }
-    Compress-Archive -Path (Join-Path $Source "*") -DestinationPath $Destination -CompressionLevel Optimal
+    $root = [IO.Path]::GetFullPath($Source).TrimEnd('\', '/')
+    $stream = [IO.File]::Open($Destination, [IO.FileMode]::CreateNew)
+    try {
+        $archive = New-Object System.IO.Compression.ZipArchive -ArgumentList $stream, ([IO.Compression.ZipArchiveMode]::Create), $false, ([Text.Encoding]::UTF8)
+        try {
+            foreach ($item in (Get-ChildItem -LiteralPath $root -Recurse -Force | Sort-Object FullName)) {
+                $relative = $item.FullName.Substring($root.Length + 1).Replace('\', '/')
+                if ($item.PSIsContainer) { $relative += '/' }
+                $entry = $archive.CreateEntry($relative, [IO.Compression.CompressionLevel]::Optimal)
+                $entry.LastWriteTime = $item.LastWriteTime
+                if (-not $item.PSIsContainer) {
+                    $input = [IO.File]::OpenRead($item.FullName)
+                    try {
+                        $output = $entry.Open()
+                        try { $input.CopyTo($output) } finally { $output.Dispose() }
+                    } finally { $input.Dispose() }
+                }
+            }
+        } finally { $archive.Dispose() }
+    } finally { $stream.Dispose() }
 }
 
 function Copy-PlatformAdminJar(

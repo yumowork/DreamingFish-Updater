@@ -1,6 +1,6 @@
 [package]
 name = "dreamingfish-player"
-version = "0.3.5"
+version = "0.0.1"
 description = "DreamingFish modpack player updater"
 authors = ["DreamingFish"]
 edition = "2021"

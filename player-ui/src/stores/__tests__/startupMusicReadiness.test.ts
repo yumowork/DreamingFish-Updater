@@ -91,7 +91,7 @@ describe("startup music readiness", () => {
     });
 
     expect(store.state.playerProgramUpdating).toBe(true);
-    expect(store.state.stageTitle).toBe("玩家端正在自更新");
+    expect(store.state.stageTitle).toBe("正在更新玩家端，稍后会重新启动");
 
     handleSidecarMessage({
       type: "progress",

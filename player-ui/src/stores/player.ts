@@ -572,7 +572,7 @@ function showProgress(event: ProgressEvent): void {
   }
   state.currentPathText = displayPath(event.currentPath, event.message || "正在处理");
   state.stageTitle = state.playerProgramUpdating
-    ? "玩家端正在自更新"
+    ? "正在更新玩家端，稍后会重新启动"
     : STAGE_NAMES[event.stage] ?? "正在处理更新";
 }
 

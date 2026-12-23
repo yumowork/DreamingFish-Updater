@@ -16,6 +16,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
 $desktopRepo = Split-Path -Parent $PSScriptRoot
 if (-not $MavenRepository) { $MavenRepository = Join-Path $desktopRepo '.m2/repository' }
 $MavenRepository = [IO.Path]::GetFullPath($MavenRepository)
@@ -27,6 +29,29 @@ $desktopVersion = (Get-Content -LiteralPath (Join-Path $desktopUi 'package.json'
 function Invoke-DesktopTool([string]$Executable, [string[]]$ToolArgs) {
     & $Executable @ToolArgs
     if ($LASTEXITCODE -ne 0) { throw "Desktop build command failed: $Executable" }
+}
+function New-Zip([string]$Source, [string]$Destination) {
+    if (Test-Path -LiteralPath $Destination) { Remove-Item -Force -LiteralPath $Destination }
+    $root = [IO.Path]::GetFullPath($Source).TrimEnd('\', '/')
+    $stream = [IO.File]::Open($Destination, [IO.FileMode]::CreateNew)
+    try {
+        $archive = New-Object System.IO.Compression.ZipArchive -ArgumentList $stream, ([IO.Compression.ZipArchiveMode]::Create), $false, ([Text.Encoding]::UTF8)
+        try {
+            foreach ($item in (Get-ChildItem -LiteralPath $root -Recurse -Force | Sort-Object FullName)) {
+                $relative = $item.FullName.Substring($root.Length + 1).Replace('\', '/')
+                if ($item.PSIsContainer) { $relative += '/' }
+                $entry = $archive.CreateEntry($relative, [IO.Compression.CompressionLevel]::Optimal)
+                $entry.LastWriteTime = $item.LastWriteTime
+                if (-not $item.PSIsContainer) {
+                    $input = [IO.File]::OpenRead($item.FullName)
+                    try {
+                        $output = $entry.Open()
+                        try { $input.CopyTo($output) } finally { $output.Dispose() }
+                    } finally { $input.Dispose() }
+                }
+            }
+        } finally { $archive.Dispose() }
+    } finally { $stream.Dispose() }
 }
 # The first paragraph of this version's CHANGELOG section, shown in the update prompt.
 function Get-DesktopReleaseNotes([string]$Version) {
@@ -123,8 +148,7 @@ try {
     # The folder is named 梦鱼更新管理; spelled as code points because Windows PowerShell reads this file as ANSI.
     $portableName = -join [char[]](0x68A6,0x9C7C,0x66F4,0x65B0,0x7BA1,0x7406)
     Copy-Item -LiteralPath $desktopPackage -Destination (Join-Path $portableStage $portableName) -Recurse
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
-    [IO.Compression.ZipFile]::CreateFromDirectory($portableStage, $desktopZip, [IO.Compression.CompressionLevel]::Optimal, $false, [Text.Encoding]::UTF8)
+    New-Zip $portableStage $desktopZip
     if(-not $PortableOnly){
         $desktopInstaller = Get-ChildItem -LiteralPath (Join-Path $desktopCargoTarget 'release\bundle\nsis') -Filter '*-setup.exe' -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
         if(-not $desktopInstaller){throw 'Desktop installer was not produced'}

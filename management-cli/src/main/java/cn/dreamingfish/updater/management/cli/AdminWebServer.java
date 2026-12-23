@@ -111,8 +111,6 @@ final class AdminWebServer implements AutoCloseable {
         this.root = Objects.requireNonNull(root, "root");
         if (address.getAddress() == null) throw new ManagementException("Web 管理监听地址无效");
         auth = new WebAuthStore(root.settingsFile().getParent().resolve("management-web-auth.json"));
-        if (!address.getAddress().isLoopbackAddress() && !auth.registered())
-            throw new ManagementException("启用公网 Web 监听前必须先通过本机或 SSH 隧道注册管理账户");
         try {
             cn.dreamingfish.updater.management.HttpServerResources.configure();
             server = HttpServer.create(address, 0);
@@ -1276,8 +1274,6 @@ final class AdminWebServer implements AutoCloseable {
         int webPort = request.webPort == null
                 ? current.webPort() : request.webPort;
         String webHost = defaultValue(request.webHost, current.webHost());
-        if (!"127.0.0.1".equals(webHost) && !auth.registered())
-            throw new WebApiException(409, "account_required", "启用公网监听前请先注册管理账户");
         root.saveSettings(new ManagementSettings(
                 ManagementSettings.CURRENT_SCHEMA,
                 current.dataDirectory(),

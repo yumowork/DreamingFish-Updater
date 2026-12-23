@@ -19,7 +19,7 @@ final class AuthHttpHandler {
             return;
         }
         if (path.equals("/api/auth/register") && exchange.getRequestMethod().equals("POST")) {
-            if (!local) throw new WebApiException(403, "local_only", "首次注册只能从管理端本机访问；远程服务器请先使用 SSH 隧道");
+            if (!local) throw new WebApiException(403, "local_only", "首次注册只能从管理端本机访问；远程服务器请先在服务器本机通过 127.0.0.1 或 SSH 隧道完成注册");
             if (auth.registered()) {
                 throw new WebApiException(409, "already_registered",
                         "Web 管理账户已经注册");

@@ -21,6 +21,12 @@ final class WebCommand implements Runnable {
             root.out().println(
                     "Web management console listening on http://" + root.settings().webHost() + ":"
                             + server.address().getPort() + "/");
+            if (!java.nio.file.Files.isRegularFile(
+                    root.settingsFile().getParent().resolve("management-web-auth.json"))) {
+                root.out().println("First-time registration must be completed on the server at "
+                        + "http://127.0.0.1:" + server.address().getPort()
+                        + "/ (or through an SSH tunnel); remote registration is not allowed.");
+            }
             try {
                 new CountDownLatch(1).await();
             } catch (InterruptedException e) {

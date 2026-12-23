@@ -105,13 +105,14 @@ public final class PlayerPackageService {
         try (ZipInputStream input = new ZipInputStream(Files.newInputStream(zip))) {
             for (ZipEntry entry; (entry = input.getNextEntry()) != null;) {
                 if (++entries > 20_000) throw new ManagementException("ZIP 文件数量过多");
-                String raw = entry.getName();
-                String normalized = PathSafety.normalizeManifestPath(entry.isDirectory()
+                String raw = entry.getName().replace('\\', '/');
+                boolean directory = raw.endsWith("/");
+                String normalized = PathSafety.normalizeManifestPath(directory
                         ? raw.replaceAll("/+$", "") : raw);
                 if (!names.add(ManagedPaths.fold(normalized)))
                     throw new ManagementException("ZIP 有重复路径：" + normalized);
                 Path target = PathSafety.resolveInside(root, normalized);
-                if (entry.isDirectory()) { PathSafety.createSafeDirectories(target); continue; }
+                if (directory) { PathSafety.createSafeDirectories(target); continue; }
                 PathSafety.createSafeDirectories(target.getParent());
                 try (OutputStream output = Files.newOutputStream(target, StandardOpenOption.CREATE_NEW)) {
                     byte[] buffer = new byte[128 * 1024];

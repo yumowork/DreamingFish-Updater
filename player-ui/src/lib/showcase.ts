@@ -319,5 +319,5 @@ export function chineseDate(publishedOn: string): string {
 
 /** The project background, which pages without their own image fall back to. */
 export function backgroundImage(backgroundUrl: string | null | undefined): string {
-  return backgroundUrl ?? `${import.meta.env.BASE_URL}images/hero-default.webp`;
+  return backgroundUrl ?? "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='1' height='1' fill='%23000'/%3E%3C/svg%3E";
 }

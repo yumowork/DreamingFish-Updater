@@ -107,8 +107,8 @@ final class InteractiveConsole {
         root.out().println("[3/3] Web 管理页面");
         root.out().println("这个页面只给管理员使用，不要提供给玩家。");
         root.out().println("  默认端口是 18080，通常直接按回车。");
-        root.out().println("  默认只监听 127.0.0.1；需要公网访问时，先通过本机或 SSH 隧道注册账户，");
-        root.out().println("  再在服务设置或 Web 页面显式改为 0.0.0.0，并建议配置 HTTPS 反向代理或使用 SSH 隧道。");
+        root.out().println("  默认只监听 127.0.0.1；需要公网访问时可在服务设置或 Web 页面改为 0.0.0.0，");
+        root.out().println("  首次注册仍需在服务器本机完成，并建议配置 HTTPS 反向代理或使用 SSH 隧道。");
         int webPort = promptWebPort(
                 "Web 管理端口（一般直接按回车）", current.webPort(), port);
         root.saveSettings(new ManagementSettings(
@@ -850,15 +850,10 @@ final class InteractiveConsole {
         int webPort = promptWebPort(
                 "Web 管理端口（必填）",
                 current.webPort(), port);
-        root.out().println("Web 监听地址：127.0.0.1 仅本机；0.0.0.0 可公网连接，需已有账户，推荐配置 HTTPS 反代或使用 SSH 隧道。");
+        root.out().println("Web 监听地址：127.0.0.1 仅本机；0.0.0.0 可公网连接，首次注册需在服务器本机完成，推荐配置 HTTPS 反代或使用 SSH 隧道。");
         String webHost = prompt("Web 管理监听地址", current.webHost());
         if (!webHost.equals("127.0.0.1") && !webHost.equals("0.0.0.0")) {
             root.out().println("不支持该地址，将保持 127.0.0.1。"); webHost = "127.0.0.1";
-        }
-        if (webHost.equals("0.0.0.0") && !new WebAuthStore(root.settingsFile().getParent()
-                .resolve("management-web-auth.json")).registered()) {
-            root.out().println("尚未注册管理账户，不能启用公网监听；请先用 127.0.0.1 启动并注册账户。");
-            webHost = "127.0.0.1";
         }
         root.saveSettings(new ManagementSettings(
                 ManagementSettings.CURRENT_SCHEMA,

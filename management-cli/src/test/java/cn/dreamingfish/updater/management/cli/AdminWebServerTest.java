@@ -32,7 +32,6 @@ import java.util.jar.Manifest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AdminWebServerTest {
@@ -563,13 +562,34 @@ class AdminWebServerTest {
     }
 
     @Test
-    void refusesNonLoopbackManagementBinding() {
+    void startsNonLoopbackManagementBindingBeforeFirstLocalRegistration() throws Exception {
         ManagementCli root = new ManagementCli(
                 temporary.resolve("admin/management-settings.json"),
                 new StringReader(""));
 
-        assertThrows(RuntimeException.class, () -> new AdminWebServer(
-                root, new InetSocketAddress("0.0.0.0", 0)));
+        try (AdminWebServer server = new AdminWebServer(
+                root, new InetSocketAddress("0.0.0.0", 0))) {
+            server.start();
+            URI base = URI.create("http://127.0.0.1:" + server.address().getPort());
+            Map<String, String> remote = Map.of("X-Forwarded-For", "203.0.113.4");
+            HttpResponse<String> status = send(
+                    base, "/api/auth/status", "GET", null, null, remote);
+            assertEquals(200, status.statusCode(), status.body());
+            assertTrue(status.body().contains("\"registered\":false"));
+            assertTrue(status.body().contains("\"local\":false"));
+            String credentials = json.writeString(Map.of(
+                    "username", "server_admin",
+                    "password", "correct horse battery",
+                    "confirmPassword", "correct horse battery",
+                    "allowLocalBypass", false));
+            HttpResponse<String> remoteRegistration = send(
+                    base, "/api/auth/register", "POST", credentials, null, remote);
+            assertEquals(403, remoteRegistration.statusCode());
+            assertTrue(remoteRegistration.body().contains("local_only"));
+            HttpResponse<String> localRegistration = send(
+                    base, "/api/auth/register", "POST", credentials, null);
+            assertEquals(201, localRegistration.statusCode(), localRegistration.body());
+        }
     }
 
     @Test

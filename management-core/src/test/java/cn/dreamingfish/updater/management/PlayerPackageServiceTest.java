@@ -31,10 +31,24 @@ class PlayerPackageServiceTest {
         var service=new PlayerPackageService(fixture.paths,fixture.database,fixture.json);
         byte[] traversal=bundle(Map.of("../outside.txt","bad"));
         assertThrows(RuntimeException.class,()->service.stage("demo","bad.zip",new ByteArrayInputStream(traversal),traversal.length));
+        byte[] windowsTraversal=bundle(Map.of("..\\outside.txt","bad"));
+        assertThrows(RuntimeException.class,()->service.stage("demo","bad.zip",new ByteArrayInputStream(windowsTraversal),windowsTraversal.length));
         assertFalse(Files.exists(temporary.resolve("outside.txt")));
         byte[] collision=bundle(Map.of("App/a.txt","one","app/A.txt","two"));
         assertThrows(RuntimeException.class,()->service.stage("demo","bad.zip",new ByteArrayInputStream(collision),collision.length));
         assertTrue(new PlayerProgramService(fixture.paths,fixture.database,fixture.json).list("demo","windows-x64").isEmpty());
+    }
+    @Test void acceptsWindowsBackslashZipEntriesFromPowerShellPackagers() throws Exception {
+        var fixture=new ManagementFixture(temporary); fixture.createProject();
+        var service=new PlayerPackageService(fixture.paths,fixture.database,fixture.json);
+        byte[] bytes=bundle(Map.of(
+                "DreamingFishUpdater\\","",
+                "DreamingFishUpdater\\state\\","",
+                "DreamingFishUpdater\\state\\active-player.properties","schema=1\nversion=0.2.2\n",
+                "DreamingFishUpdater\\app\\0.2.2\\DreamingFishUpdater.exe","launcher",
+                "DreamingFishUpdater\\app\\0.2.2\\runtime\\release","runtime"));
+        var plan=service.stage("demo","player.zip",new ByteArrayInputStream(bytes),bytes.length);
+        assertEquals("0.2.2",plan.version()); assertEquals("windows-x64",plan.platform()); assertTrue(plan.publishable());
     }
     static byte[] bundle(Map<String,String> entries) throws IOException {
         var bytes=new ByteArrayOutputStream();
